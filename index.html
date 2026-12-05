@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Online - After Hijrah School</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter & Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Html5-QRCode Scanner Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-brand { font-family: 'Outfit', sans-serif; }
+        #reader video {
+            object-fit: cover !important;
+            border-radius: 1rem;
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-white selection:text-slate-950">
+
+    <!-- Top Toast Notification Box -->
+    <div id="toast-notification" class="fixed top-5 right-5 z-50 max-w-sm w-full bg-slate-900 border border-slate-700 shadow-2xl rounded-2xl p-4 transition-all duration-300 transform translate-y-0 hidden">
+        <div class="flex items-start gap-3">
+            <div id="toast-icon-box" class="p-2 rounded-xl bg-slate-800 text-white flex-shrink-0">
+                <i id="toast-icon" class="fa-solid fa-circle-info"></i>
+            </div>
+            <div class="flex-1">
+                <p id="toast-message" class="text-xs text-slate-200 font-medium leading-relaxed"></p>
+            </div>
+            <button onclick="hideToast()" class="text-slate-500 hover:text-slate-300 text-xs p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-md flex-shrink-0 overflow-hidden">
+                    <img src="logo.jpg" alt="After Hijrah School Logo" class="w-full h-full object-contain rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/100x100/ffffff/000000?text=AHS';">
+                </div>
+                <div>
+                    <h1 class="font-brand font-extrabold text-white text-base tracking-wide flex items-center gap-2 leading-none">
+                        AFTER HIJRAH SCHOOL
+                    </h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Sistem Absensi Online & Scanner Barcode</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons Header -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <a href="generator.html" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-700 text-slate-200">
+                    <i class="fa-solid fa-id-card text-slate-400"></i>
+                    <span class="hidden sm:inline">Generator Barcode</span>
+                </a>
+                <button onclick="toggleTimeConfigModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-700 text-slate-200">
+                    <i class="fa-solid fa-clock text-slate-400"></i>
+                    <span class="hidden sm:inline">Jam Masuk</span>
+                </button>
+                <button onclick="toggleConfigModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-700 text-slate-200">
+                    <i class="fa-solid fa-gear text-slate-400"></i>
+                    <span class="hidden sm:inline">Pengaturan Sheets</span>
+                </button>
+                <span id="sync-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-950/80 text-amber-400 border border-amber-800/50">
+                    <span class="w-2 h-2 mr-1.5 bg-amber-400 rounded-full animate-pulse"></span> Offline/Demo
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Camera Scanner & Input Manual Kode -->
+        <section class="lg:col-span-5 space-y-6">
+            
+            <!-- Panel Absensi & Switch Tab -->
+            <div class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="font-bold text-white text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode text-slate-400"></i> Input Presensi
+                    </h2>
+                    <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button id="btn-tab-scan" onclick="switchTab('scan')" class="px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow-md">Scan Barcode</button>
+                        <button id="btn-tab-manual" onclick="switchTab('manual')" class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">Input Kode</button>
+                    </div>
+                </div>
+
+                <!-- Tab 1: Scanner Kamera Barcode -->
+                <div id="tab-scan" class="space-y-4">
+                    <div class="relative bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden min-h-[260px] flex items-center justify-center">
+                        <div id="reader" class="w-full h-full min-h-[260px]"></div>
+                        <!-- Placeholder jika kamera belum aktif -->
+                        <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-950 pointer-events-none z-10">
+                            <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-3 text-slate-500">
+                                <i class="fa-solid fa-camera text-xl"></i>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-300">Kamera Scanner Belum Aktif</p>
+                            <p class="text-[11px] text-slate-500 mt-1">Klik tombol "Aktifkan Kamera" untuk mulai melakukan scan barcode peserta.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center">
+                        <button id="btn-toggle-cam" onclick="toggleScanner()" class="px-6 py-2.5 bg-white hover:bg-slate-200 text-slate-950 rounded-xl text-xs font-bold transition shadow-lg flex items-center gap-2">
+                            <i class="fa-solid fa-camera"></i> Aktifkan Kamera
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Input Manual 4 Digit Kode -->
+                <div id="tab-manual" class="space-y-4 hidden">
+                    <p class="text-xs text-slate-400 text-center">Masukkan 4 Karakter Kode Peserta:</p>
+                    <div class="flex justify-center gap-2.5 my-4" id="manual-inputs-container">
+                        <input type="text" id="code-input-1" maxlength="1" onkeyup="handleInputFocus(this, 'code-input-2')" onkeydown="handleInputKeydown(event, this, null)" class="w-12 h-14 bg-slate-950 border-2 border-slate-800 text-center text-xl font-mono font-bold text-white rounded-xl focus:outline-none focus:border-white transition uppercase">
+                        <input type="text" id="code-input-2" maxlength="1" onkeyup="handleInputFocus(this, 'code-input-3')" onkeydown="handleInputKeydown(event, this, 'code-input-1')" class="w-12 h-14 bg-slate-950 border-2 border-slate-800 text-center text-xl font-mono font-bold text-white rounded-xl focus:outline-none focus:border-white transition uppercase">
+                        <input type="text" id="code-input-3" maxlength="1" onkeyup="handleInputFocus(this, 'code-input-4')" onkeydown="handleInputKeydown(event, this, 'code-input-2')" class="w-12 h-14 bg-slate-950 border-2 border-slate-800 text-center text-xl font-mono font-bold text-white rounded-xl focus:outline-none focus:border-white transition uppercase">
+                        <input type="text" id="code-input-4" maxlength="1" onkeyup="handleInputFocus(this, null)" onkeydown="handleInputKeydown(event, this, 'code-input-3')" class="w-12 h-14 bg-slate-950 border-2 border-slate-800 text-center text-xl font-mono font-bold text-white rounded-xl focus:outline-none focus:border-white transition uppercase">
+                    </div>
+                    <div class="flex justify-center">
+                        <button onclick="clearManualInputs()" class="px-4 py-1.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition border border-slate-700">
+                            Reset Input Kode
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Master Data Peserta Card -->
+            <div class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 p-5">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-semibold text-xs text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-slate-400"></i> Master Peserta Terdaftar
+                    </h3>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openAbsentModal()" class="text-xs bg-rose-950/80 hover:bg-rose-900 text-rose-300 px-2.5 py-1 rounded-lg border border-rose-800 transition flex items-center gap-1">
+                            <i class="fa-solid fa-user-xmark text-rose-400"></i> Tidak Hadir
+                        </button>
+                        <button onclick="confirmClearAllData()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg border border-slate-700 transition" title="Bersihkan Cache Data">
+                            <i class="fa-solid fa-trash-can"></i> Reset
+                        </button>
+                        <button onclick="openAddPesertaModal()" class="text-xs bg-white hover:bg-slate-200 text-slate-950 font-bold px-2.5 py-1 rounded-lg transition">
+                            <i class="fa-solid fa-plus text-slate-950"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+                <div id="master-peserta-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs max-h-[220px] overflow-y-auto pr-1">
+                    <!-- Dynamic rendering -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Log Absensi Hari Ini & Tabel Data -->
+        <section class="lg:col-span-7 space-y-6">
+            
+            <!-- Statistics Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-xl">
+                    <p class="text-[11px] text-slate-400 font-medium">Total Presensi</p>
+                    <p id="stat-total" class="text-xl font-bold text-white mt-0.5">0</p>
+                </div>
+                <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-xl">
+                    <p class="text-[11px] text-slate-400 font-medium">Tepat Waktu</p>
+                    <p id="stat-on-time" class="text-xl font-bold text-emerald-400 mt-0.5">0</p>
+                </div>
+                <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-xl">
+                    <p class="text-[11px] text-slate-400 font-medium">Terlambat</p>
+                    <p id="stat-late" class="text-xl font-bold text-amber-400 mt-0.5">0</p>
+                </div>
+                <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-xl">
+                    <p class="text-[11px] text-slate-400 font-medium">Tidak Hadir</p>
+                    <p id="stat-absent" class="text-xl font-bold text-rose-400 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Tabel Log Data Kehadiran -->
+            <div class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
+                <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-slate-400"></i> Log Presensi Hari Ini
+                    </h2>
+                    <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                        <div class="relative w-full sm:w-auto">
+                            <input type="text" id="search-input" onkeyup="filterLogs()" placeholder="Cari nama / kode..." class="w-full sm:w-44 pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-slate-600 transition">
+                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-500 text-xs"></i>
+                        </div>
+                        <button onclick="exportToCSV()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition border border-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i> Export CSV
+                        </button>
+                        <button onclick="syncToSheets()" class="px-3 py-1.5 bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold rounded-xl transition shadow-md flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Sync Sheets
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto min-h-[260px]">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 font-semibold border-b border-slate-800">
+                            <tr>
+                                <th class="p-3 pl-4">WAKTU</th>
+                                <th class="p-3">KODE</th>
+                                <th class="p-3">NAMA PESERTA</th>
+                                <th class="p-3">STATUS</th>
+                                <th class="p-3 text-center">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table-body" class="divide-y divide-slate-800/50">
+                            <!-- Dynamic Rows via JS -->
+                        </tbody>
+                    </table>
+
+                    <!-- Empty State View -->
+                    <div id="empty-state" class="flex flex-col items-center justify-center p-8 text-center hidden">
+                        <i class="fa-solid fa-clipboard-user text-3xl text-slate-700 mb-2"></i>
+                        <p class="text-xs font-medium text-slate-400">Belum Ada Presensi Tercatat Hari Ini</p>
+                        <p class="text-[11px] text-slate-600 mt-1">Scan barcode peserta atau ketik 4 digit kode manual di panel kiri.</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-3 text-center text-[11px] text-slate-600">
+        &copy; 2026 After Hijrah School — Systems Attendance Admin Dashboard.
+    </footer>
+
+    <!-- MODAL 1: Tambah Peserta Baru -->
+    <div id="add-peserta-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-slate-400"></i> Tambah Master Peserta
+                </h3>
+                <button onclick="closeAddPesertaModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-300">Nama Lengkap Peserta:</label>
+                    <input type="text" id="modal-new-nama" placeholder="Contoh: Ahmad Fauzan" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white font-medium">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-300">Kode 4-Digit Peserta:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="modal-new-code" maxlength="4" placeholder="A101" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-amber-400 font-mono font-bold rounded-xl focus:outline-none focus:border-white uppercase">
+                        <button onclick="generateRandomModalCode()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-medium text-xs border border-slate-700">Acak</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button onclick="closeAddPesertaModal()" class="px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 rounded-xl">Batal</button>
+                <button onclick="saveNewPeserta()" class="px-5 py-2 text-xs font-bold bg-white hover:bg-slate-200 text-slate-950 rounded-xl shadow-md">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Input Tidak Hadir (Izin / Sakit / Alpa) -->
+    <div id="absent-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-user-xmark text-rose-400"></i> Tandai Tidak Hadir
+                </h3>
+                <button onclick="closeAbsentModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-300">Pilih Peserta:</label>
+                    <select id="absent-select-peserta" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white font-medium">
+                        <!-- Filled dynamically -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-300">Keterangan / Status:</label>
+                    <select id="absent-select-status" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white font-medium">
+                        <option value="Izin">Izin</option>
+                        <option value="Sakit">Sakit</option>
+                        <option value="Alpa">Alpa (Tanpa Keterangan)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button onclick="closeAbsentModal()" class="px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 rounded-xl">Batal</button>
+                <button onclick="saveAbsentRecord()" class="px-5 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-md">Simpan Status</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Pengaturan Jam Masuk -->
+    <div id="time-config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-clock text-slate-400"></i> Jam Masuk & Toleransi
+                </h3>
+                <button onclick="toggleTimeConfigModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-300">Jam Masuk Target (HH:MM):</label>
+                    <input type="time" id="config-target-hour" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white font-mono">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-300">Toleransi Terlambat (Menit):</label>
+                    <input type="number" id="config-late-tolerance" min="0" max="180" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button onclick="toggleTimeConfigModal()" class="px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 rounded-xl">Batal</button>
+                <button onclick="saveTimeConfig()" class="px-5 py-2 text-xs font-bold bg-white hover:bg-slate-200 text-slate-950 rounded-xl shadow-md">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Pengaturan Google Sheets URL -->
+    <div id="config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-gear text-slate-400"></i> Integration Google Sheets
+                </h3>
+                <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <label class="block font-semibold text-slate-300">URL Web App Google Apps Script:</label>
+                <input type="url" id="config-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white text-xs font-mono">
+                <p class="text-[11px] text-slate-500">Salin URL dari menu Deploy Web App Google Apps Script Anda.</p>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button onclick="toggleConfigModal()" class="px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 rounded-xl">Batal</button>
+                <button onclick="saveConfig()" class="px-5 py-2 text-xs font-bold bg-white hover:bg-slate-200 text-slate-950 rounded-xl shadow-md">Simpan URL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript Logic Application -->
+    <script>
+        // State Management
+        let masterPeserta = JSON.parse(localStorage.getItem('ahs_master_peserta')) || {};
+        let attendanceLogs = JSON.parse(localStorage.getItem('ahs_attendance_logs')) || [];
+        let scriptUrl = localStorage.getItem('ahs_script_url') || '';
+        let targetHour = localStorage.getItem('ahs_target_hour') || '08:00';
+        let lateTolerance = parseInt(localStorage.getItem('ahs_late_tolerance') || '30');
+
+        let html5QrCode = null;
+        let isScannerRunning = false;
+        let audioCtx = null;
+
+        // BroadcastChannel Listener for Real-Time Generator Sync
+        const syncChannel = new BroadcastChannel('ahs_sync_channel');
+
+        // Init App
+        window.onload = function() {
+            renderMasterPeserta();
+            renderTable();
+            checkUrlSync();
+
+            if (scriptUrl) {
+                updateSyncBadge(true);
+            }
+
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('Audio feedback not supported in this browser environment.');
+            }
+
+            // Real-time listener from generator tab
+            syncChannel.onmessage = (event) => {
+                if (event.data && event.data.type === 'ADD_PESERTA') {
+                    masterPeserta = JSON.parse(localStorage.getItem('ahs_master_peserta')) || {};
+                    renderMasterPeserta();
+                    showMessage(`Peserta baru <strong>${event.data.nama}</strong> (${event.data.code}) tersinkron otomatis!`, 'success');
+                }
+            };
+        };
+
+        // Sound Feedback System
+        function playSound(type) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'success') {
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            } else {
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            }
+        }
+
+        // Toast Messages
+        function showMessage(msg, type = 'info') {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            toastMsg.innerHTML = msg;
+            toast.classList.remove('hidden', 'border-emerald-700', 'border-amber-700', 'border-rose-700');
+
+            if (type === 'success') {
+                toast.classList.add('border-emerald-700');
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400";
+            } else if (type === 'warning') {
+                toast.classList.add('border-amber-700');
+                toastIcon.className = "fa-solid fa-triangle-exclamation text-amber-400";
+            } else {
+                toast.classList.add('border-rose-700');
+                toastIcon.className = "fa-solid fa-circle-xmark text-rose-400";
+            }
+
+            setTimeout(() => { hideToast(); }, 3500);
+        }
+
+        function hideToast() {
+            document.getElementById('toast-notification').classList.add('hidden');
+        }
+
+        // URL Parameters Sync
+        function checkUrlSync() {
+            const params = new URLSearchParams(window.location.search);
+            const syncCode = params.get('sync_code');
+            const syncNama = params.get('sync_nama');
+
+            if (syncCode && syncNama) {
+                masterPeserta[syncCode] = syncNama;
+                saveToLocalStorage();
+                renderMasterPeserta();
+                showMessage(`Peserta <strong>${syncNama}</strong> (${syncCode}) berhasil ditambahkan!`, 'success');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+
+        // Modal Handlers
+        function openAddPesertaModal() {
+            document.getElementById('modal-new-code').value = '';
+            document.getElementById('modal-new-nama').value = '';
+            document.getElementById('add-peserta-modal').classList.remove('hidden');
+            document.getElementById('modal-new-code').focus();
+        }
+
+        function closeAddPesertaModal() {
+            document.getElementById('add-peserta-modal').classList.add('hidden');
+        }
+
+        function openAbsentModal() {
+            const select = document.getElementById('absent-select-peserta');
+            select.innerHTML = '';
+            const keys = Object.keys(masterPeserta);
+
+            if (keys.length === 0) {
+                showMessage('Belum ada data Master Peserta. Tambahkan peserta terlebih dahulu.', 'warning');
+                return;
+            }
+
+            keys.forEach(code => {
+                select.innerHTML += `<option value="${code}">${code} - ${masterPeserta[code]}</option>`;
+            });
+
+            document.getElementById('absent-modal').classList.remove('hidden');
+        }
+
+        function closeAbsentModal() {
+            document.getElementById('absent-modal').classList.add('hidden');
+        }
+
+        function toggleTimeConfigModal() {
+            const modal = document.getElementById('time-config-modal');
+            if (modal.classList.contains('hidden')) {
+                document.getElementById('config-target-hour').value = targetHour;
+                document.getElementById('config-late-tolerance').value = lateTolerance;
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function saveTimeConfig() {
+            targetHour = document.getElementById('config-target-hour').value || '08:00';
+            lateTolerance = parseInt(document.getElementById('config-late-tolerance').value || '30');
+
+            localStorage.setItem('ahs_target_hour', targetHour);
+            localStorage.setItem('ahs_late_tolerance', lateTolerance);
+
+            toggleTimeConfigModal();
+            showMessage('Pengaturan Jam Masuk & Toleransi berhasil disimpan!', 'success');
+        }
+
+        function toggleConfigModal() {
+            const modal = document.getElementById('config-modal');
+            if (modal.classList.contains('hidden')) {
+                document.getElementById('config-script-url').value = scriptUrl;
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function saveConfig() {
+            scriptUrl = document.getElementById('config-script-url').value.trim();
+            localStorage.setItem('ahs_script_url', scriptUrl);
+            toggleConfigModal();
+            updateSyncBadge(!!scriptUrl);
+            showMessage('URL Google Apps Script berhasil disimpan!', 'success');
+        }
+
+        function updateSyncBadge(isOnline) {
+            const badge = document.getElementById('sync-badge');
+            if (isOnline) {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-800/50';
+                badge.innerHTML = '<span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span> Terhubung Sheets';
+            } else {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-950/80 text-amber-400 border border-amber-800/50';
+                badge.innerHTML = '<span class="w-2 h-2 mr-1.5 bg-amber-400 rounded-full animate-pulse"></span> Offline/Demo';
+            }
+        }
+
+        // Tab Navigation
+        function switchTab(tab) {
+            const scanTab = document.getElementById('tab-scan');
+            const manualTab = document.getElementById('tab-manual');
+            const btnScan = document.getElementById('btn-tab-scan');
+            const btnManual = document.getElementById('btn-tab-manual');
+
+            if (tab === 'scan') {
+                scanTab.classList.remove('hidden');
+                manualTab.classList.add('hidden');
+                btnScan.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow-md";
+                btnManual.className = "px-3 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white";
+            } else {
+                scanTab.classList.add('hidden');
+                manualTab.classList.remove('hidden');
+                btnScan.className = "px-3 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white";
+                btnManual.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow-md";
+                if (isScannerRunning) stopScanner();
+                document.getElementById('code-input-1').focus();
+            }
+        }
+
+        // Camera Scanner Control
+        function toggleScanner() {
+            if (isScannerRunning) {
+                stopScanner();
+            } else {
+                startScanner();
+            }
+        }
+
+        function startScanner() {
+            html5QrCode = new Html5Qrcode("reader");
+            const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+
+            html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess)
+                .then(() => {
+                    isScannerRunning = true;
+                    document.getElementById('camera-placeholder').classList.add('hidden');
+                    document.getElementById('btn-toggle-cam').innerHTML = '<i class="fa-solid fa-video-slash"></i> Matikan Kamera';
+                    document.getElementById('btn-toggle-cam').className = "px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-lg flex items-center gap-2";
+                })
+                .catch(err => {
+                    showMessage('Gagal mengaktifkan kamera. Pastikan izin kamera telah diberikan.', 'error');
+                });
+        }
+
+        function stopScanner() {
+            if (html5QrCode && isScannerRunning) {
+                html5QrCode.stop().then(() => {
+                    isScannerRunning = false;
+                    document.getElementById('camera-placeholder').classList.remove('hidden');
+                    document.getElementById('btn-toggle-cam').innerHTML = '<i class="fa-solid fa-camera"></i> Aktifkan Kamera';
+                    document.getElementById('btn-toggle-cam').className = "px-6 py-2.5 bg-white hover:bg-slate-200 text-slate-950 rounded-xl text-xs font-bold transition shadow-lg flex items-center gap-2";
+                });
+            }
+        }
+
+        function onScanSuccess(decodedText) {
+            processAttendance(decodedText.trim().toUpperCase());
+        }
+
+        // Manual Input Auto-Advance Handlers
+        function handleInputFocus(current, nextId) {
+            current.value = current.value.toUpperCase();
+            if (current.value.length >= 1 && nextId) {
+                document.getElementById(nextId).focus();
+            }
+
+            const c1 = document.getElementById('code-input-1').value;
+            const c2 = document.getElementById('code-input-2').value;
+            const c3 = document.getElementById('code-input-3').value;
+            const c4 = document.getElementById('code-input-4').value;
+
+            if (c1 && c2 && c3 && c4) {
+                const fullCode = (c1 + c2 + c3 + c4).toUpperCase();
+                processAttendance(fullCode);
+                clearManualInputs();
+            }
+        }
+
+        function handleInputKeydown(e, current, prevId) {
+            if (e.key === 'Backspace' && !current.value && prevId) {
+                document.getElementById(prevId).focus();
+            }
+        }
+
+        function clearManualInputs() {
+            ['code-input-1', 'code-input-2', 'code-input-3', 'code-input-4'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('code-input-1').focus();
+        }
+
+        // Presensi Core Logic
+        function processAttendance(code) {
+            const namaPeserta = masterPeserta[code];
+            if (!namaPeserta) {
+                playSound('error');
+                showMessage(`Kode Peserta <strong>"${code}"</strong> tidak terdaftar di Master Peserta!`, 'error');
+                return;
+            }
+
+            const now = new Date();
+            const todayStr = now.toLocaleDateString('id-ID');
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            const isAlreadyPresent = attendanceLogs.some(log => log.code === code && log.date === todayStr);
+
+            if (isAlreadyPresent) {
+                playSound('error');
+                showMessage(`Peserta <strong>${namaPeserta}</strong> (${code}) sudah presensi hari ini!`, 'warning');
+                return;
+            }
+
+            // Hitung Status Terlambat
+            const [targetH, targetM] = targetHour.split(':').map(Number);
+            const targetTime = new Date();
+            targetTime.setHours(targetH, targetM + lateTolerance, 0, 0);
+
+            let status = 'Hadir';
+            if (now > targetTime) {
+                status = 'Terlambat';
+            }
+
+            const newLog = {
+                id: Date.now(),
+                timestamp: timeStr,
+                date: todayStr,
+                code: code,
+                nama: namaPeserta,
+                status: status
+            };
+
+            attendanceLogs.unshift(newLog);
+            saveToLocalStorage();
+            renderTable();
+
+            if (scriptUrl) {
+                sendToGoogleSheets(newLog);
+            }
+
+            playSound('success');
+            showMessage(`PRESENSI BERHASIL: <strong>${namaPeserta}</strong> (${code}) - Status: ${status}`, 'success');
+        }
+
+        function saveAbsentRecord() {
+            const code = document.getElementById('absent-select-peserta').value;
+            const statusType = document.getElementById('absent-select-status').value;
+
+            if (!code || !masterPeserta[code]) return;
+
+            const namaPeserta = masterPeserta[code];
+            const now = new Date();
+            const todayStr = now.toLocaleDateString('id-ID');
+
+            const isAlreadyPresent = attendanceLogs.some(log => log.code === code && log.date === todayStr);
+
+            if (isAlreadyPresent) {
+                playSound('error');
+                showMessage(`<strong>${namaPeserta}</strong> (${code}) sudah presensi hari ini!`, 'warning');
+                closeAbsentModal();
+                return;
+            }
+
+            const newLog = {
+                id: Date.now(),
+                timestamp: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                date: todayStr,
+                code: code,
+                nama: namaPeserta,
+                status: statusType
+            };
+
+            attendanceLogs.unshift(newLog);
+            saveToLocalStorage();
+            renderTable();
+
+            if (scriptUrl) {
+                sendToGoogleSheets(newLog);
+            }
+
+            playSound('success');
+            showMessage(`Status <strong>${statusType}</strong> untuk <strong>${namaPeserta}</strong> berhasil dicatat!`, 'info');
+            closeAbsentModal();
+        }
+
+        // Google Sheets Integration
+        function sendToGoogleSheets(logData) {
+            fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(logData)
+            }).catch(err => {
+                console.error('Error sending to Google Sheets:', err);
+            });
+        }
+
+        function syncToSheets() {
+            if (!scriptUrl) {
+                toggleConfigModal();
+                return;
+            }
+            attendanceLogs.forEach(log => sendToGoogleSheets(log));
+            showMessage('Proses sinkronisasi seluruh log presensi ke Google Sheets selesai!', 'success');
+        }
+
+        // Master Peserta Render & Actions
+        function renderMasterPeserta() {
+            const list = document.getElementById('master-peserta-list');
+            list.innerHTML = '';
+            const keys = Object.keys(masterPeserta);
+
+            if (keys.length === 0) {
+                list.innerHTML = `<p class="col-span-1 sm:col-span-2 text-slate-500 text-center py-4">Belum ada peserta. Klik "+ Tambah" untuk mendaftarkan.</p>`;
+                return;
+            }
+
+            keys.forEach(code => {
+                const item = document.createElement('div');
+                item.className = "bg-slate-950 p-2 rounded-xl border border-slate-800 flex items-center justify-between";
+                item.innerHTML = `
+                    <div class="truncate">
+                        <span class="font-mono font-bold text-amber-400 mr-1">${code}</span>
+                        <span class="text-slate-200 truncate font-medium">${masterPeserta[code]}</span>
+                    </div>
+                    <div class="flex items-center gap-1 ml-1 flex-shrink-0">
+                        <a href="generator.html?code=${code}&nama=${encodeURIComponent(masterPeserta[code])}" target="_blank" class="text-slate-400 hover:text-white p-1" title="Buka QR Card">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                        <button onclick="removePeserta('${code}')" class="text-slate-500 hover:text-rose-400 p-1" title="Hapus Peserta">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function saveNewPeserta() {
+            const code = document.getElementById('modal-new-code').value.trim().toUpperCase();
+            const nama = document.getElementById('modal-new-nama').value.trim();
+
+            if (!code || !nama) {
+                showMessage('Kode 4-digit dan Nama Peserta wajib diisi!', 'warning');
+                return;
+            }
+
+            if (code.length !== 4) {
+                showMessage('Kode peserta harus tepat 4 karakter/digit!', 'warning');
+                return;
+            }
+
+            masterPeserta[code] = nama;
+            saveToLocalStorage();
+            renderMasterPeserta();
+            closeAddPesertaModal();
+            showMessage(`Peserta <strong>${nama}</strong> (${code}) berhasil disimpan!`, 'success');
+        }
+
+        function generateRandomModalCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const randomChar = chars.charAt(Math.floor(Math.random() * chars.length));
+            const randomNum = Math.floor(100 + Math.random() * 900);
+            document.getElementById('modal-new-code').value = randomChar + randomNum;
+        }
+
+        function removePeserta(code) {
+            delete masterPeserta[code];
+            saveToLocalStorage();
+            renderMasterPeserta();
+            showMessage(`Peserta dengan kode ${code} berhasil dihapus.`, 'info');
+        }
+
+        function confirmClearAllData() {
+            if (confirm("Apakah Anda yakin ingin menghapus SEMUA data master peserta dan log absensi?")) {
+                masterPeserta = {};
+                attendanceLogs = [];
+                localStorage.removeItem('ahs_master_peserta');
+                localStorage.removeItem('ahs_attendance_logs');
+                renderMasterPeserta();
+                renderTable();
+                showMessage('Semua data lokal berhasil dibersihkan!', 'info');
+            }
+        }
+
+        // Table & Statistics Render
+        function renderTable(dataToRender = attendanceLogs) {
+            const tbody = document.getElementById('attendance-table-body');
+            const emptyState = document.getElementById('empty-state');
+            tbody.innerHTML = '';
+
+            if (dataToRender.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                dataToRender.forEach(log => {
+                    let badgeClass = 'bg-slate-800 text-slate-300 border border-slate-700';
+                    
+                    if (log.status === 'Hadir') {
+                        badgeClass = 'bg-emerald-950 text-emerald-400 border border-emerald-800';
+                    } else if (log.status === 'Terlambat') {
+                        badgeClass = 'bg-amber-950 text-amber-400 border border-amber-800';
+                    } else if (['Izin', 'Sakit', 'Alpa'].includes(log.status)) {
+                        badgeClass = 'bg-rose-950 text-rose-300 border border-rose-800';
+                    }
+
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-slate-950 transition border-b border-slate-800/50";
+                    row.innerHTML = `
+                        <td class="p-3 pl-4 font-medium text-slate-400">${log.timestamp}</td>
+                        <td class="p-3 font-mono font-bold text-white">${log.code}</td>
+                        <td class="p-3 font-medium text-slate-200">${log.nama}</td>
+                        <td class="p-3">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeClass}">
+                                ${log.status}
+                            </span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <button onclick="deleteLog(${log.id})" class="text-slate-500 hover:text-rose-400 transition" title="Hapus Log">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            updateStatistics();
+        }
+
+        function updateStatistics() {
+            const total = attendanceLogs.length;
+            const onTime = attendanceLogs.filter(l => l.status === 'Hadir').length;
+            const late = attendanceLogs.filter(l => l.status === 'Terlambat').length;
+            const absent = attendanceLogs.filter(l => ['Izin', 'Sakit', 'Alpa'].includes(l.status)).length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-on-time').innerText = onTime;
+            document.getElementById('stat-late').innerText = late;
+            document.getElementById('stat-absent').innerText = absent;
+        }
+
+        function deleteLog(id) {
+            attendanceLogs = attendanceLogs.filter(l => l.id !== id);
+            saveToLocalStorage();
+            renderTable();
+            showMessage('Log absensi berhasil dihapus.', 'info');
+        }
+
+        function filterLogs() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = attendanceLogs.filter(l => 
+                l.nama.toLowerCase().includes(query) || l.code.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        function exportToCSV() {
+            if (attendanceLogs.length === 0) {
+                showMessage('Belum ada data presensi untuk di-export!', 'warning');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,Tanggal,Waktu,Kode,Nama Peserta,Status\n";
+            attendanceLogs.forEach(l => {
+                csvContent += `"${l.date}","${l.timestamp}","${l.code}","${l.nama}","${l.status}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Absensi_AfterHijrahSchool_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('ahs_master_peserta', JSON.stringify(masterPeserta));
+            localStorage.setItem('ahs_attendance_logs', JSON.stringify(attendanceLogs));
+        }
+    </script>
+</body>
+</html>

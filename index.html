@@ -349,9 +349,12 @@
 
     <!-- JavaScript Logic -->
     <script>
+        // Ganti teks di bawah dengan URL Web App Google Apps Script Anda (berakhiran /exec)
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_SCRIPT_ANDA/exec';
+
         let masterPeserta = JSON.parse(localStorage.getItem('ahs_master_peserta')) || {};
         let attendanceLogs = JSON.parse(localStorage.getItem('ahs_attendance_logs')) || [];
-        let scriptUrl = localStorage.getItem('ahs_script_url') || '';
+        let scriptUrl = localStorage.getItem('ahs_script_url') || DEFAULT_SCRIPT_URL;
         let targetHour = localStorage.getItem('ahs_target_hour') || '08:00';
         let lateTolerance = parseInt(localStorage.getItem('ahs_late_tolerance') || '30');
 

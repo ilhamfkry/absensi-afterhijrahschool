@@ -110,11 +110,14 @@
     </div>
 
     <script>
+        // Ganti teks di bawah dengan URL Web App Google Apps Script Anda (berakhiran /exec)
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_SCRIPT_ANDA/exec';
+
         let qrcodeObj = null;
         const syncChannel = new BroadcastChannel('ahs_sync_channel');
-        const scriptUrl = localStorage.getItem('ahs_script_url') || '';
+        const scriptUrl = localStorage.getItem('ahs_script_url') || DEFAULT_SCRIPT_URL;
 
-        window.onload = () => {
+        window.onload = function() {
             const urlParams = new URLSearchParams(window.location.search);
             const paramCode = urlParams.get('code');
             const paramNama = urlParams.get('nama');

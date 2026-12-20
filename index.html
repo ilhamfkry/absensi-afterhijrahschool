@@ -82,7 +82,6 @@
         <!-- Left Column: Camera Scanner & Input Manual Kode -->
         <section class="lg:col-span-5 space-y-6">
             
-            <!-- Panel Absensi & Switch Tab -->
             <div class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                     <h2 class="font-bold text-white text-sm flex items-center gap-2">
@@ -98,7 +97,6 @@
                 <div id="tab-scan" class="space-y-4">
                     <div class="relative bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden min-h-[260px] flex items-center justify-center">
                         <div id="reader" class="w-full h-full min-h-[260px]"></div>
-                        <!-- Placeholder jika kamera belum aktif -->
                         <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-950 pointer-events-none z-10">
                             <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-3 text-slate-500">
                                 <i class="fa-solid fa-camera text-xl"></i>
@@ -139,11 +137,11 @@
                         <i class="fa-solid fa-users text-slate-400"></i> Master Peserta Terdaftar
                     </h3>
                     <div class="flex items-center gap-1.5">
+                        <button onclick="fetchCloudMaster()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition" title="Tarik data terbaru dari Sheets">
+                            <i class="fa-solid fa-rotate text-xs"></i> Tarik Cloud
+                        </button>
                         <button onclick="openAbsentModal()" class="text-xs bg-rose-950/80 hover:bg-rose-900 text-rose-300 px-2.5 py-1 rounded-lg border border-rose-800 transition flex items-center gap-1">
                             <i class="fa-solid fa-user-xmark text-rose-400"></i> Tidak Hadir
-                        </button>
-                        <button onclick="confirmClearAllData()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg border border-slate-700 transition" title="Bersihkan Cache Data">
-                            <i class="fa-solid fa-trash-can"></i> Reset
                         </button>
                         <button onclick="openAddPesertaModal()" class="text-xs bg-white hover:bg-slate-200 text-slate-950 font-bold px-2.5 py-1 rounded-lg transition">
                             <i class="fa-solid fa-plus text-slate-950"></i> Tambah
@@ -159,8 +157,6 @@
 
         <!-- Right Column: Log Absensi Hari Ini & Tabel Data -->
         <section class="lg:col-span-7 space-y-6">
-            
-            <!-- Statistics Cards Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-xl">
                     <p class="text-[11px] text-slate-400 font-medium">Total Presensi</p>
@@ -180,7 +176,6 @@
                 </div>
             </div>
 
-            <!-- Tabel Log Data Kehadiran -->
             <div class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
                 <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h2 class="font-bold text-slate-200 text-sm flex items-center gap-2">
@@ -211,12 +206,9 @@
                                 <th class="p-3 text-center">AKSI</th>
                             </tr>
                         </thead>
-                        <tbody id="attendance-table-body" class="divide-y divide-slate-800/50">
-                            <!-- Dynamic Rows via JS -->
-                        </tbody>
+                        <tbody id="attendance-table-body" class="divide-y divide-slate-800/50"></tbody>
                     </table>
 
-                    <!-- Empty State View -->
                     <div id="empty-state" class="flex flex-col items-center justify-center p-8 text-center hidden">
                         <i class="fa-solid fa-clipboard-user text-3xl text-slate-700 mb-2"></i>
                         <p class="text-xs font-medium text-slate-400">Belum Ada Presensi Tercatat Hari Ini</p>
@@ -266,7 +258,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Input Tidak Hadir (Izin / Sakit / Alpa) -->
+    <!-- MODAL 2: Input Tidak Hadir -->
     <div id="absent-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -281,9 +273,7 @@
             <div class="space-y-3 text-xs">
                 <div>
                     <label class="block font-semibold mb-1 text-slate-300">Pilih Peserta:</label>
-                    <select id="absent-select-peserta" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white font-medium">
-                        <!-- Filled dynamically -->
-                    </select>
+                    <select id="absent-select-peserta" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white font-medium"></select>
                 </div>
                 <div>
                     <label class="block font-semibold mb-1 text-slate-300">Keterangan / Status:</label>
@@ -302,7 +292,7 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Pengaturan Jam Masuk -->
+    <!-- MODAL 3: Jam Masuk -->
     <div id="time-config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -332,7 +322,7 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Pengaturan Google Sheets URL -->
+    <!-- MODAL 4: Pengaturan Sheets URL -->
     <div id="config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -347,7 +337,7 @@
             <div class="space-y-3 text-xs">
                 <label class="block font-semibold text-slate-300">URL Web App Google Apps Script:</label>
                 <input type="url" id="config-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-2.5 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:border-white text-xs font-mono">
-                <p class="text-[11px] text-slate-500">Salin URL dari menu Deploy Web App Google Apps Script Anda.</p>
+                <p class="text-[11px] text-slate-500">Salin URL Web App Apps Script untuk sync cloud terpusat.</p>
             </div>
 
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
@@ -357,9 +347,8 @@
         </div>
     </div>
 
-    <!-- Main JavaScript Logic Application -->
+    <!-- JavaScript Logic -->
     <script>
-        // State Management
         let masterPeserta = JSON.parse(localStorage.getItem('ahs_master_peserta')) || {};
         let attendanceLogs = JSON.parse(localStorage.getItem('ahs_attendance_logs')) || [];
         let scriptUrl = localStorage.getItem('ahs_script_url') || '';
@@ -370,41 +359,54 @@
         let isScannerRunning = false;
         let audioCtx = null;
 
-        // BroadcastChannel Listener for Real-Time Generator Sync
         const syncChannel = new BroadcastChannel('ahs_sync_channel');
 
-        // Init App
         window.onload = function() {
             renderMasterPeserta();
             renderTable();
-            checkUrlSync();
 
             if (scriptUrl) {
                 updateSyncBadge(true);
+                fetchCloudMaster();
             }
 
             try {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            } catch (e) {
-                console.log('Audio feedback not supported in this browser environment.');
-            }
+            } catch (e) {}
 
-            // Real-time listener from generator tab
             syncChannel.onmessage = (event) => {
                 if (event.data && event.data.type === 'ADD_PESERTA') {
-                    masterPeserta = JSON.parse(localStorage.getItem('ahs_master_peserta')) || {};
+                    masterPeserta[event.data.code] = event.data.nama;
+                    saveToLocalStorage();
                     renderMasterPeserta();
                     showMessage(`Peserta baru <strong>${event.data.nama}</strong> (${event.data.code}) tersinkron otomatis!`, 'success');
                 }
             };
         };
 
-        // Sound Feedback System
+        window.onfocus = function() {
+            masterPeserta = JSON.parse(localStorage.getItem('ahs_master_peserta')) || masterPeserta;
+            renderMasterPeserta();
+            if (scriptUrl) fetchCloudMaster();
+        };
+
+        function fetchCloudMaster() {
+            if (!scriptUrl) return;
+            fetch(`${scriptUrl}?action=getMaster`)
+                .then(res => res.json())
+                .then(cloudData => {
+                    if (cloudData && typeof cloudData === 'object') {
+                        masterPeserta = { ...masterPeserta, ...cloudData };
+                        saveToLocalStorage();
+                        renderMasterPeserta();
+                    }
+                })
+                .catch(err => console.log('Fetch Cloud Error:', err));
+        }
+
         function playSound(type) {
             if (!audioCtx) return;
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
 
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
@@ -426,7 +428,6 @@
             }
         }
 
-        // Toast Messages
         function showMessage(msg, type = 'info') {
             const toast = document.getElementById('toast-notification');
             const toastMsg = document.getElementById('toast-message');
@@ -453,22 +454,6 @@
             document.getElementById('toast-notification').classList.add('hidden');
         }
 
-        // URL Parameters Sync
-        function checkUrlSync() {
-            const params = new URLSearchParams(window.location.search);
-            const syncCode = params.get('sync_code');
-            const syncNama = params.get('sync_nama');
-
-            if (syncCode && syncNama) {
-                masterPeserta[syncCode] = syncNama;
-                saveToLocalStorage();
-                renderMasterPeserta();
-                showMessage(`Peserta <strong>${syncNama}</strong> (${syncCode}) berhasil ditambahkan!`, 'success');
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
-        }
-
-        // Modal Handlers
         function openAddPesertaModal() {
             document.getElementById('modal-new-code').value = '';
             document.getElementById('modal-new-nama').value = '';
@@ -538,6 +523,7 @@
             localStorage.setItem('ahs_script_url', scriptUrl);
             toggleConfigModal();
             updateSyncBadge(!!scriptUrl);
+            if (scriptUrl) fetchCloudMaster();
             showMessage('URL Google Apps Script berhasil disimpan!', 'success');
         }
 
@@ -545,14 +531,13 @@
             const badge = document.getElementById('sync-badge');
             if (isOnline) {
                 badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-800/50';
-                badge.innerHTML = '<span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span> Terhubung Sheets';
+                badge.innerHTML = '<span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span> Cloud Active';
             } else {
                 badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-950/80 text-amber-400 border border-amber-800/50';
-                badge.innerHTML = '<span class="w-2 h-2 mr-1.5 bg-amber-400 rounded-full animate-pulse"></span> Offline/Demo';
+                badge.innerHTML = '<span class="w-2 h-2 mr-1.5 bg-amber-400 rounded-full animate-pulse"></span> Offline/Local';
             }
         }
 
-        // Tab Navigation
         function switchTab(tab) {
             const scanTab = document.getElementById('tab-scan');
             const manualTab = document.getElementById('tab-manual');
@@ -574,13 +559,9 @@
             }
         }
 
-        // Camera Scanner Control
         function toggleScanner() {
-            if (isScannerRunning) {
-                stopScanner();
-            } else {
-                startScanner();
-            }
+            if (isScannerRunning) stopScanner();
+            else startScanner();
         }
 
         function startScanner() {
@@ -594,9 +575,7 @@
                     document.getElementById('btn-toggle-cam').innerHTML = '<i class="fa-solid fa-video-slash"></i> Matikan Kamera';
                     document.getElementById('btn-toggle-cam').className = "px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-lg flex items-center gap-2";
                 })
-                .catch(err => {
-                    showMessage('Gagal mengaktifkan kamera. Pastikan izin kamera telah diberikan.', 'error');
-                });
+                .catch(err => showMessage('Gagal mengaktifkan kamera. Berikan izin akses.', 'error'));
         }
 
         function stopScanner() {
@@ -614,7 +593,6 @@
             processAttendance(decodedText.trim().toUpperCase());
         }
 
-        // Manual Input Auto-Advance Handlers
         function handleInputFocus(current, nextId) {
             current.value = current.value.toUpperCase();
             if (current.value.length >= 1 && nextId) {
@@ -646,12 +624,11 @@
             document.getElementById('code-input-1').focus();
         }
 
-        // Presensi Core Logic
         function processAttendance(code) {
             const namaPeserta = masterPeserta[code];
             if (!namaPeserta) {
                 playSound('error');
-                showMessage(`Kode Peserta <strong>"${code}"</strong> tidak terdaftar di Master Peserta!`, 'error');
+                showMessage(`Kode Peserta <strong>"${code}"</strong> belum terdaftar!`, 'error');
                 return;
             }
 
@@ -667,15 +644,11 @@
                 return;
             }
 
-            // Hitung Status Terlambat
             const [targetH, targetM] = targetHour.split(':').map(Number);
             const targetTime = new Date();
             targetTime.setHours(targetH, targetM + lateTolerance, 0, 0);
 
-            let status = 'Hadir';
-            if (now > targetTime) {
-                status = 'Terlambat';
-            }
+            let status = now > targetTime ? 'Terlambat' : 'Hadir';
 
             const newLog = {
                 id: Date.now(),
@@ -690,9 +663,7 @@
             saveToLocalStorage();
             renderTable();
 
-            if (scriptUrl) {
-                sendToGoogleSheets(newLog);
-            }
+            if (scriptUrl) sendToGoogleSheets(newLog);
 
             playSound('success');
             showMessage(`PRESENSI BERHASIL: <strong>${namaPeserta}</strong> (${code}) - Status: ${status}`, 'success');
@@ -730,25 +701,21 @@
             saveToLocalStorage();
             renderTable();
 
-            if (scriptUrl) {
-                sendToGoogleSheets(newLog);
-            }
+            if (scriptUrl) sendToGoogleSheets(newLog);
 
             playSound('success');
-            showMessage(`Status <strong>${statusType}</strong> untuk <strong>${namaPeserta}</strong> berhasil dicatat!`, 'info');
+            showMessage(`Status <strong>${statusType}</strong> untuk <strong>${namaPeserta}</strong> dicatat!`, 'info');
             closeAbsentModal();
         }
 
-        // Google Sheets Integration
         function sendToGoogleSheets(logData) {
+            logData.action = "addAttendance";
             fetch(scriptUrl, {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(logData)
-            }).catch(err => {
-                console.error('Error sending to Google Sheets:', err);
-            });
+            }).catch(err => console.error(err));
         }
 
         function syncToSheets() {
@@ -760,14 +727,13 @@
             showMessage('Proses sinkronisasi seluruh log presensi ke Google Sheets selesai!', 'success');
         }
 
-        // Master Peserta Render & Actions
         function renderMasterPeserta() {
             const list = document.getElementById('master-peserta-list');
             list.innerHTML = '';
             const keys = Object.keys(masterPeserta);
 
             if (keys.length === 0) {
-                list.innerHTML = `<p class="col-span-1 sm:col-span-2 text-slate-500 text-center py-4">Belum ada peserta. Klik "+ Tambah" untuk mendaftarkan.</p>`;
+                list.innerHTML = `<p class="col-span-1 sm:col-span-2 text-slate-500 text-center py-4">Belum ada peserta. Tambah manual atau Tarik Cloud.</p>`;
                 return;
             }
 
@@ -810,6 +776,16 @@
             saveToLocalStorage();
             renderMasterPeserta();
             closeAddPesertaModal();
+
+            if (scriptUrl) {
+                fetch(scriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'addMaster', code: code, nama: nama })
+                }).catch(err => console.log(err));
+            }
+
             showMessage(`Peserta <strong>${nama}</strong> (${code}) berhasil disimpan!`, 'success');
         }
 
@@ -824,22 +800,9 @@
             delete masterPeserta[code];
             saveToLocalStorage();
             renderMasterPeserta();
-            showMessage(`Peserta dengan kode ${code} berhasil dihapus.`, 'info');
+            showMessage(`Peserta ${code} berhasil dihapus.`, 'info');
         }
 
-        function confirmClearAllData() {
-            if (confirm("Apakah Anda yakin ingin menghapus SEMUA data master peserta dan log absensi?")) {
-                masterPeserta = {};
-                attendanceLogs = [];
-                localStorage.removeItem('ahs_master_peserta');
-                localStorage.removeItem('ahs_attendance_logs');
-                renderMasterPeserta();
-                renderTable();
-                showMessage('Semua data lokal berhasil dibersihkan!', 'info');
-            }
-        }
-
-        // Table & Statistics Render
         function renderTable(dataToRender = attendanceLogs) {
             const tbody = document.getElementById('attendance-table-body');
             const emptyState = document.getElementById('empty-state');
@@ -851,14 +814,9 @@
                 emptyState.classList.add('hidden');
                 dataToRender.forEach(log => {
                     let badgeClass = 'bg-slate-800 text-slate-300 border border-slate-700';
-                    
-                    if (log.status === 'Hadir') {
-                        badgeClass = 'bg-emerald-950 text-emerald-400 border border-emerald-800';
-                    } else if (log.status === 'Terlambat') {
-                        badgeClass = 'bg-amber-950 text-amber-400 border border-amber-800';
-                    } else if (['Izin', 'Sakit', 'Alpa'].includes(log.status)) {
-                        badgeClass = 'bg-rose-950 text-rose-300 border border-rose-800';
-                    }
+                    if (log.status === 'Hadir') badgeClass = 'bg-emerald-950 text-emerald-400 border border-emerald-800';
+                    else if (log.status === 'Terlambat') badgeClass = 'bg-amber-950 text-amber-400 border border-amber-800';
+                    else if (['Izin', 'Sakit', 'Alpa'].includes(log.status)) badgeClass = 'bg-rose-950 text-rose-300 border border-rose-800';
 
                     const row = document.createElement('tr');
                     row.className = "hover:bg-slate-950 transition border-b border-slate-800/50";
@@ -866,11 +824,7 @@
                         <td class="p-3 pl-4 font-medium text-slate-400">${log.timestamp}</td>
                         <td class="p-3 font-mono font-bold text-white">${log.code}</td>
                         <td class="p-3 font-medium text-slate-200">${log.nama}</td>
-                        <td class="p-3">
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeClass}">
-                                ${log.status}
-                            </span>
-                        </td>
+                        <td class="p-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeClass}">${log.status}</span></td>
                         <td class="p-3 text-center">
                             <button onclick="deleteLog(${log.id})" class="text-slate-500 hover:text-rose-400 transition" title="Hapus Log">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
@@ -885,47 +839,30 @@
         }
 
         function updateStatistics() {
-            const total = attendanceLogs.length;
-            const onTime = attendanceLogs.filter(l => l.status === 'Hadir').length;
-            const late = attendanceLogs.filter(l => l.status === 'Terlambat').length;
-            const absent = attendanceLogs.filter(l => ['Izin', 'Sakit', 'Alpa'].includes(l.status)).length;
-
-            document.getElementById('stat-total').innerText = total;
-            document.getElementById('stat-on-time').innerText = onTime;
-            document.getElementById('stat-late').innerText = late;
-            document.getElementById('stat-absent').innerText = absent;
+            document.getElementById('stat-total').innerText = attendanceLogs.length;
+            document.getElementById('stat-on-time').innerText = attendanceLogs.filter(l => l.status === 'Hadir').length;
+            document.getElementById('stat-late').innerText = attendanceLogs.filter(l => l.status === 'Terlambat').length;
+            document.getElementById('stat-absent').innerText = attendanceLogs.filter(l => ['Izin', 'Sakit', 'Alpa'].includes(l.status)).length;
         }
 
         function deleteLog(id) {
             attendanceLogs = attendanceLogs.filter(l => l.id !== id);
             saveToLocalStorage();
             renderTable();
-            showMessage('Log absensi berhasil dihapus.', 'info');
         }
 
         function filterLogs() {
             const query = document.getElementById('search-input').value.toLowerCase();
-            const filtered = attendanceLogs.filter(l => 
-                l.nama.toLowerCase().includes(query) || l.code.toLowerCase().includes(query)
-            );
-            renderTable(filtered);
+            renderTable(attendanceLogs.filter(l => l.nama.toLowerCase().includes(query) || l.code.toLowerCase().includes(query)));
         }
 
         function exportToCSV() {
-            if (attendanceLogs.length === 0) {
-                showMessage('Belum ada data presensi untuk di-export!', 'warning');
-                return;
-            }
-
-            let csvContent = "data:text/csv;charset=utf-8,Tanggal,Waktu,Kode,Nama Peserta,Status\n";
-            attendanceLogs.forEach(l => {
-                csvContent += `"${l.date}","${l.timestamp}","${l.code}","${l.nama}","${l.status}"\n`;
-            });
-
-            const encodedUri = encodeURI(csvContent);
+            if (attendanceLogs.length === 0) return showMessage('Belum ada data presensi!', 'warning');
+            let csv = "data:text/csv;charset=utf-8,Tanggal,Waktu,Kode,Nama Peserta,Status\n";
+            attendanceLogs.forEach(l => { csv += `"${l.date}","${l.timestamp}","${l.code}","${l.nama}","${l.status}"\n`; });
             const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `Absensi_AfterHijrahSchool_${new Date().toISOString().slice(0,10)}.csv`);
+            link.href = encodeURI(csv);
+            link.download = `Absensi_AfterHijrahSchool_${new Date().toISOString().slice(0,10)}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
